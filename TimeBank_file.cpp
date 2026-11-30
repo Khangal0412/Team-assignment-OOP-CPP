@@ -1,10 +1,5 @@
 // TimeBank_file.cpp
-// Requirement 1: FILE handling (ifstream and ofstream on members.txt)
-// Owner: Pizdastan
-//
-// Format of members.txt: one member per line, fields split by '|'
-//   name|teaches|wants|credits|hoursTaught
-//   Mina Kim|guitar|python|2|0
+// File part of SkillBank - saving and loading members.txt 
 
 #include "SkillBank.h"
 #include <iostream>
@@ -12,14 +7,19 @@
 #include <string>
 using namespace std;
 
-// Helper function: returns true if the text is only digits, like "123".
-// We check this before stoi(), because stoi("abc") would crash the program.
+// members.txt one member on each line:
+// name|teaches|wants|credits|hoursTaught
+// example: Mina Kim|guitar|python|2|0
+
+// checks if a text is only numbers (like "12")
+// i need this because stoi crashes if the text has letters
 bool isNumberText(string text)
 {
-    if (text.length() == 0 || text.length() > 6)
+    if (text == "" || text.length() > 6)
     {
         return false;
     }
+
     for (int i = 0; i < text.length(); i++)
     {
         if (text[i] < '0' || text[i] > '9')
@@ -30,36 +30,37 @@ bool isNumberText(string text)
     return true;
 }
 
-// Constructor: runs when the TimeBank object is created.
-// It starts empty, then loads the saved members from the file.
+// constructor - starts with nothing, then loads the old members from the file
 TimeBank::TimeBank()
 {
     count = 0;
     lessons = 0;
     totalHours = 0;
+
     loadFromFile();
 }
 
-// Destructor: runs automatically when the program ends.
-// It saves the members and writes the report.
+// destructor - runs when the program closes, so it saves everything
 TimeBank::~TimeBank()
 {
     saveToFile();
     saveReport();
-    cout << "\nSaved " << count << " member(s) to " << MEMBERS_FILE << endl;
+
+    cout << endl << "Saved " << count << " members to " << MEMBERS_FILE << endl;
 }
 
-// Write all members to members.txt (ofstream = output file stream)
+// save all members into the file
 void TimeBank::saveToFile() const
 {
     ofstream file(MEMBERS_FILE);
 
     if (!file.is_open())
     {
-        cout << "Error: cannot open " << MEMBERS_FILE << " for saving." << endl;
+        cout << "Could not open " << MEMBERS_FILE << " to save!" << endl;
         return;
     }
 
+    // one line for each member, with | between the parts
     for (int i = 0; i < count; i++)
     {
         file << members[i].getName() << "|"
@@ -72,12 +73,12 @@ void TimeBank::saveToFile() const
     file.close();
 }
 
-// Read all members from members.txt (ifstream = input file stream)
+// load the members from the file
 void TimeBank::loadFromFile()
 {
     ifstream file(MEMBERS_FILE);
 
-    // If the file does not exist (first run), just keep the bank empty.
+    // no file = first time running, so just stay empty
     if (!file.is_open())
     {
         return;
@@ -87,82 +88,83 @@ void TimeBank::loadFromFile()
     totalHours = 0;
 
     string line;
-    int skipped = 0;
+    int badLines = 0;
 
     while (getline(file, line))
     {
-        // Windows files end lines with '\r'. Remove it if it is there.
+        // files from windows have a \r at the end, remove it
         if (line.length() > 0 && line[line.length() - 1] == '\r')
         {
             line.erase(line.length() - 1);
         }
 
-        // Ignore empty lines
+        // skip empty lines
         if (line == "")
         {
             continue;
         }
 
-        // Never go past the end of the array
+        // array is full, stop reading
         if (count >= MAX)
         {
-            cout << "Warning: file has more than " << MAX
-                 << " members. The rest are ignored." << endl;
+            cout << "File has more than " << MAX << " members, ignoring the rest." << endl;
             break;
         }
 
-        // Split the line at each '|' into 5 parts
+        // cut the line into 5 parts at every |
         string part[5];
-        int start = 0;        // where the current part begins
-        bool lineOk = true;
+        int start = 0;
+        bool good = true;
 
         for (int i = 0; i < 4; i++)
         {
-            int bar = line.find('|', start);   // position of the next '|'
-            if (bar == -1)                     // not found: line is too short
+            int bar = line.find('|', start);
+
+            if (bar == -1)
             {
-                lineOk = false;
+                // no | found, so the line is broken
+                good = false;
                 break;
             }
+
             part[i] = line.substr(start, bar - start);
             start = bar + 1;
         }
 
-        if (lineOk)
+        if (good)
         {
-            part[4] = line.substr(start);      // everything after the last '|'
+            // the last part is everything after the last |
+            part[4] = line.substr(start);
         }
 
-        // Check the parts before using them
-        if (!lineOk || part[0] == "" || part[1] == "" || part[2] == ""
+        // check that the line is ok before using it
+        if (!good || part[0] == "" || part[1] == "" || part[2] == ""
             || !isNumberText(part[3]) || !isNumberText(part[4]))
         {
-            skipped++;
-            continue;              // skip this broken line
-        }
-
-        // Names must be unique, so skip a name we already have
-        if (hasMember(part[0]))
-        {
-            skipped++;
+            badLines++;
             continue;
         }
 
-        // Everything is fine: convert the numbers and store the member
+        // same name twice is not allowed
+        if (hasMember(part[0]))
+        {
+            badLines++;
+            continue;
+        }
+
+        // all good, change text to numbers and add the member
         int credits = stoi(part[3]);
         int hours = stoi(part[4]);
 
-        members[count] = Member(part[0], toLower(part[1]), toLower(part[2]),
-                                credits, hours);
+        members[count] = Member(part[0], toLower(part[1]), toLower(part[2]), credits, hours);
         count++;
         totalHours = totalHours + hours;
     }
 
     file.close();
 
-    if (skipped > 0)
+    if (badLines > 0)
     {
-        cout << "Warning: skipped " << skipped << " broken line(s) in "
-             << MEMBERS_FILE << endl;
+        cout << "Skipped " << badLines << " bad line(s) in " << MEMBERS_FILE << endl;
     }
 }
