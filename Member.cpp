@@ -1,6 +1,6 @@
 // Member.cpp
 // The Member class: one member of the time bank.
-// Owner: Al Imran.
+// Owner: Ali Imran.
 
 #include "SkillBank.h"
 
