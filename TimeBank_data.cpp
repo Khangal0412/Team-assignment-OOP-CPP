@@ -10,7 +10,7 @@ using namespace std;
 //Checkinf if member exists
 bool TimeBank::hasMember(string name) const{
     for(int i = 0; i < count; i++){
-        if(members[i].getName() == name){
+        if(toLower(members[i].getName()) == toLower(name)){
             return true;
         }
     }
@@ -18,37 +18,37 @@ bool TimeBank::hasMember(string name) const{
 }
 
 bool TimeBank::addMember(string name, string teaches, string wants){ // counting members, rejecting duplicates
-   //Reject empty name
+   //rejecting empty name
     if(name.find_first_not_of(" \t\n\r") == string::npos){
         cout << "Name cannot be empty" << endl;
         return false;
     }
 
-    // Reject empty teaching skill
+    // rejecting empty teaching skill
     if(teaches.find_first_not_of(" \t\n\r") == string::npos){
     cout << "Teaching skill cannot be empty" << endl;
     return false;
     }
 
-    // Reject empty learning skill
+    // rejecting empty learning skill
     if(wants.find_first_not_of(" \t\n\r") == string::npos){
     cout << "Learning skill cannot be empty" << endl;
     return false;
     }
 
-    //Reject duplicate names
+    //rejecting duplicate names
     if(hasMember(name)){
         cout << "This member already exists" << endl;
         return false;
     }
 
-    //Check maximum capacity
+    //checking maximum capacity
     if(count >= MAX){
-        cout << "Members cannot be more 50" << endl;
+        cout << "Members cannot be more than 50" << endl;
         return false;
     }
 
-    //Create and store a new member
+    //creating and store a new member
     members[count] = Member(name, toLower(teaches), toLower(wants));
     count++;
     cout << "Member added successfully" << endl;
@@ -57,7 +57,7 @@ bool TimeBank::addMember(string name, string teaches, string wants){ // counting
 
     int TimeBank::indexOf(string name) const{
         for(int i = 0; i < count; i++){
-            if(members[i].getName() == name){
+            if(toLower(members[i].getName()) == toLower(name)){
                 return i;
             }
         }
@@ -92,7 +92,7 @@ void TimeBank::showMembers() const{
 
     }
 
-// Load 4 demos
+// loading 4 demos
 void TimeBank::loadDemo(){
     int counter = 0;
 
@@ -105,11 +105,11 @@ void TimeBank::loadDemo(){
         
     for(int i = 0; i < 4; i++) {
 
-        // Skip members who already exist
+        // skipping members who already exist
         if(hasMember(demo[i].getName())) {
             continue;
         }
-                //Check array capacity
+                //checking array capacity
                 if(count >= MAX){
                     cout << "Maximum member limit exceeded" << endl;
                     break;
