@@ -1,6 +1,6 @@
 // main.cpp
 // The menu and the main loop of SkillBank.
-// Owner: Al Imran. Contains: showMenu(), runApp(), main().
+// Owner: Ali Imran. Contains: showMenu(), runApp(), main().
 //
 // All input is read with getline, so reading numbers and names never
 // mixes cin >> and getline (the "skipped input" problem).
