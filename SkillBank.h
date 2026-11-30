@@ -1,6 +1,6 @@
 // SkillBank.h
 // Shared header: constants and the declarations of both classes.
-// Owner: Al Imran. Do not change this file without telling the whole team.
+// Owner: Ali Imran. Do not change this file without telling the whole team.
 //
 // Contract for the team (so that all files fit together):
 //  - addMember() and bookLesson() print their own success or failure message
@@ -20,8 +20,9 @@ const int MAX = 50;                     // largest number of members in the arra
 const int WELCOME_CREDITS = 2;          // credits given to every new member
 const string MEMBERS_FILE = "members.txt";
 const string REPORT_FILE = "report.txt";
+const int PRICE_PER_CREDIT = 10;        // $10 = 1 credit
 
-// ---------- class Member (Member.cpp, Al Imran) ----------
+// ---------- class Member (Member.cpp, Ali Imran) ----------
 class Member {
 private:
     string name;
@@ -46,6 +47,7 @@ public:
     bool canAfford(int hours) const;   // true if credits >= hours
     void earn(int hours);              // adds credits and adds to hours taught
     void spend(int hours);             // removes credits
+    void addCredits(int amount);       // TimeBank_shop.cpp (Yesukhei): adds bought credits
 };
 
 // ---------- class TimeBank ----------
@@ -56,41 +58,44 @@ private:
     int lessons;           // how many lessons were booked
     int totalHours;        // hours taught in total
 
-    int topTeacher() const;              // TimeBank_report.cpp (Yesuhui): index of the member
+    int topTeacher() const;              // TimeBank_report.cpp (Yesukhei): index of the member
                                          // with the most hours taught, -1 if nobody taught
-    bool hasMember(string name) const;   // TimeBank_data.cpp (Khangalaga): true if the name exists
+    bool hasMember(string name) const;   // TimeBank_data.cpp (Khangal): true if the name exists
 
 public:
-    TimeBank();    // TimeBank_file.cpp (Pizdastan): sets counters to 0, calls loadFromFile()
-    ~TimeBank();   // TimeBank_file.cpp (Pizdastan): calls saveToFile() and saveReport(), prints a summary
+    TimeBank();    // TimeBank_file.cpp (Dastan): sets counters to 0, calls loadFromFile()
+    ~TimeBank();   // TimeBank_file.cpp (Dastan): calls saveToFile() and saveReport(), prints a summary
 
-    // TimeBank_data.cpp (Khangalaga)
+    // TimeBank_data.cpp (Khangal)
     bool addMember(string name, string teaches, string wants);
     int indexOf(string name) const;
     void showMembers() const;
     void loadDemo();
 
-    // TimeBank_match.cpp (Goat Erkhembayar)
+    // TimeBank_match.cpp (Erkhembayar)
     int findTeacher(int learner) const;
     bool bookLesson(int learner, int hours);
 
-    // TimeBank_file.cpp (Pizdastan)
+    // TimeBank_file.cpp (Dastan)
     void saveToFile() const;
     void loadFromFile();
 
-    // TimeBank_report.cpp (Yesuhui)
+    // TimeBank_report.cpp (Yesukhei)
     void showStats() const;
     void saveReport() const;
 
-    // Small accessors for runApp() (Al Imran). They are written here,
+    // TimeBank_shop.cpp (Yesukhei)
+    bool buyCredits(int memberIndex, int dollars);
+
+    // Small accessors for runApp() (Ali Imran). They are written here,
     // so nobody else has to implement them.
     int getCount() const { return count; }
     string getMemberName(int index) const { return members[index].getName(); }
 };
 
 // ---------- helper functions outside the classes ----------
-string toLower(string s);   // TimeBank_match.cpp (Goat Erkhembayar)
-void showMenu();            // main.cpp (Al Imran)
-void runApp();              // main.cpp (Al Imran)
+string toLower(string s);   // TimeBank_match.cpp (Erkhembayar)
+void showMenu();            // main.cpp (Ali Imran)
+void runApp();              // main.cpp (Ali Imran)
 
 #endif

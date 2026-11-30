@@ -53,6 +53,7 @@ void showMenu() {
     cout << "5. Show statistics\n";
     cout << "6. Save report now\n";
     cout << "7. Load demo members\n";
+    cout << "8. Buy credits ($" << PRICE_PER_CREDIT << " = 1 credit)\n";
     cout << "0. Save and exit\n";
 }
 
@@ -130,11 +131,27 @@ void runApp() {
                 bank.loadDemo();
                 bank.saveToFile();
                 break;
+            case 8: {
+                string name = readLine("Member name: ");
+                int member = bank.indexOf(name);
+
+                if (member == -1) {
+                    cout << "Member not found.\n";
+                } else {
+                    int dollars = readInt("Amount in dollars: ");
+                    if (dollars < 1) {
+                        cout << "Amount must be a whole number above 0.\n";
+                    } else if (bank.buyCredits(member, dollars)) {
+                        bank.saveToFile();
+                    }
+                }
+                break;
+            }
             case 0:
                 running = false;
                 break;
             default:
-                cout << "Please type a number from 0 to 7.\n";
+                cout << "Please type a number from 0 to 8.\n";
                 break;
         }
     }
