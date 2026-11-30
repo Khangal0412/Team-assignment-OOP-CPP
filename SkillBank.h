@@ -1,6 +1,6 @@
 // SkillBank.h
 // Shared header: constants and the declarations of both classes.
-// Owner: Ali Imran. Do not change this file without telling the whole team.
+// Owner: Aali Imran. Do not change this file without telling the whole team.
 //
 // Contract for the team (so that all files fit together):
 //  - addMember() and bookLesson() print their own success or failure message
@@ -22,7 +22,7 @@ const string MEMBERS_FILE = "members.txt";
 const string REPORT_FILE = "report.txt";
 const int PRICE_PER_CREDIT = 10;        // $10 = 1 credit
 
-// ---------- class Member (Member.cpp, Ali Imran) ----------
+// ---------- class Member (Member.cpp, Aali Imran) ----------
 class Member {
 private:
     string name;
